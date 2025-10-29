@@ -1,78 +1,55 @@
 import React from "react";
-import WbSunnyIcon from '@mui/icons-material/WbSunny';
-import CloudIcon from '@mui/icons-material/Cloud';
-import BeachAccessIcon from '@mui/icons-material/BeachAccess';
-import AcUnitIcon from '@mui/icons-material/AcUnit';
-import ThunderstormIcon from '@mui/icons-material/Thunderstorm';
+import { getWeatherIcon } from "../utils/weatherUtils";
 
-/**
- * Chọn icon theo điều kiện thời tiết
- * @param {string} condition - sun, cloud, rain, snow, thunderstorm
- */
-const getWeatherIcon = (condition) => {
-  switch (condition) {
-    case 'sun':
-      return <WbSunnyIcon style={{ color: 'orange', fontSize: 22 }} />;
-    case 'rain':
-      return <BeachAccessIcon style={{ color: '#1E90FF', fontSize: 22 }} />;
-    case 'snow':
-      return <AcUnitIcon style={{ color: '#A9D0F5', fontSize: 22 }} />;
-    case 'thunderstorm':
-      return <ThunderstormIcon style={{ color: 'darkgray', fontSize: 22 }} />;
-    case 'cloud':
-    default:
-      return <CloudIcon style={{ color: 'gray', fontSize: 22 }} />;
-  }
-};
-
-/**
- * FiveDayForecast: hiển thị dự báo 5 ngày
- * @param {object} forecastData - { list: [{ date, temp_max, temp_min, condition, sunrise, sunset }] }
- */
-const FiveDayForecast = ({ forecastData }) => {
-  if (!forecastData || !forecastData.list || forecastData.list.length === 0) return null;
-
-  // Format ngày: 29 Oct, 30 Oct...
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(date);
-  };
+const DaySelector = ({ day, isSelected, onClick }) => {
+  const Icon = getWeatherIcon(day.condition);
+  const dayName = new Date(day.date).toLocaleDateString('en-US', { weekday: 'short' });
 
   return (
-    <div style={{
-      backgroundColor: "#4B5563",
-      color: "white",
-      borderRadius: "0.5rem",
-      padding: "15px",
-      width: "250px",
-      boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-      fontFamily: 'Arial, sans-serif',
-      margin: "20px auto"
-    }}>
-      <h3 style={{ textAlign: "center", marginBottom: "10px" }}>5-Day Forecast</h3>
-      {forecastData.list.map((item, index) => (
-        <div key={index} style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '12px',
-          padding: '5px 0',
-          borderBottom: index < forecastData.list.length - 1 ? '1px solid rgba(255,255,255,0.2)' : 'none'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {getWeatherIcon(item.condition)}
-            <span style={{ fontWeight: 'bold' }}>
-              {Math.round(item.temp_max)}° / {Math.round(item.temp_min)}°
-            </span>
-          </div>
-          <div style={{ fontSize: '14px' }}>{formatDate(item.date)}</div>
-          <div style={{ textTransform: 'capitalize', fontSize: '13px', maxWidth: '90px', textAlign: 'right' }}>
-            {item.condition}
-          </div>
-        </div>
-      ))}
+    <div
+      onClick={onClick}
+      className={`p-3 md:p-4 rounded-lg flex flex-col items-center cursor-pointer transition duration-300 hover:bg-blue-700 ${isSelected ? 'bg-blue-600 scale-105 shadow-lg' : 'bg-gray-800'}`}
+    >
+      <div className="text-sm font-semibold">{dayName}</div>
+      <Icon className="w-8 h-8 my-2 text-white" />
+      <div className="text-xs">{Math.round(day.temp_max)}° / {Math.round(day.temp_min)}°</div>
     </div>
   );
 };
+
+const FiveDayForecast = ({ forecastData, selectedDayIndex, onSelectDay }) => {
+  if (!forecastData || !forecastData.list) return null;
+
+  return (
+    <div className="bg-gray-700 text-white w-full max-w-4xl mx-auto rounded-xl p-6 md:p-8 mt-6 shadow-xl">
+      <div className="text-2xl font-semibold mb-4">5-Day Forecast</div>
+      <div className="flex justify-between gap-2 md:gap-4 overflow-x-auto pb-2">
+        {forecastData.list.map((day, index) => {
+          const isSelected = index === selectedDayIndex;
+          const dayName = new Date(day.date).toLocaleDateString('en-US', { weekday: 'short' });
+
+          return (
+            <div
+              key={day.date}
+              onClick={() => onSelectDay(index)}
+              className={`p-3 md:p-4 rounded-lg flex flex-col items-center cursor-pointer transition duration-300 hover:bg-blue-700 ${isSelected ? 'bg-blue-600 scale-105 shadow-lg' : 'bg-gray-800'
+                }`}
+            >
+              <div className="text-sm font-semibold">{dayName}</div>
+              <div className="text-xs">{Math.round(day.temp_max)}° / {Math.round(day.temp_min)}°</div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 bg-gray-800 p-4 rounded-lg text-center text-gray-300">
+        Details for <strong>{forecastData.list[selectedDayIndex].date}</strong>
+        (Max: {Math.round(forecastData.list[selectedDayIndex].temp_max)}°C,
+        Min: {Math.round(forecastData.list[selectedDayIndex].temp_min)}°C)
+      </div>
+    </div>
+  );
+};
+
 
 export default FiveDayForecast;
